@@ -1,0 +1,95 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root { color-scheme: dark; --gold: #ffda53; --unit: clamp(12px, min(1.35vw, 2.42vh), 24px); }
+body { margin: 0; background: #182943; color: #fff; font: bold var(--unit)/1.3 "PingFang SC", "Microsoft YaHei", sans-serif; }
+#game { position: fixed; inset: 0; overflow: hidden; user-select: none; }
+canvas { image-rendering: pixelated; display: block; }
+#scene { width: 100%; height: 100%; touch-action: none; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; touch-action: none; }
+button:focus-visible { outline: 3px solid white; }
+button:disabled { cursor: default; opacity: .48; }
+[hidden] { display: none !important; }
+.panel {
+  background: #142441f5;
+  border: .16em solid #0b142f;
+  border-radius: .65em;
+  box-shadow: inset 0 0 0 .13em #435678, inset 0 -.28em #263751, 0 .18em #0b142f, 0 .28em 0 .06em #10193430;
+  text-shadow: 0 .12em #080f26;
+}
+button:not(:disabled):hover { filter: brightness(1.22); }
+button:not(:disabled):active { transform: translateY(.12em); }
+header { position: absolute; inset: max(1.35em, env(safe-area-inset-top)) 1.5em auto; display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; }
+header button { pointer-events: auto; }
+header canvas, aside canvas, #modal canvas { width: 1.65em; height: 1.65em; }
+.stats { display: grid; gap: .57em; justify-items: start; }
+.vitals { padding: .58em .78em .62em; min-width: 11em; }
+#hearts, .loot, .experience, nav, #stage, #guide, #guide > *, .row { display: flex; align-items: center; }
+#hearts { justify-content: space-between; gap: .24em; }
+#hearts canvas { width: 1.94em; height: 1.7em; }
+.experience { margin-top: .25em; gap: .6em; }
+b, #level, kbd, #guide i, #modal small { font-family: "Courier New", monospace; font-weight: 1000; }
+#level { color: var(--gold); font-size: 1em; line-height: 1.1; white-space: nowrap; }
+.bar { height: .78em; background: #070e22; border-radius: .26em; padding: .13em; flex: 1; box-shadow: 0 .07em #46506c; }
+.bar i { display: block; height: 100%; background: #40dfff; box-shadow: inset 0 .14em #a2ffff, inset 0 -.11em #1397e9; border-radius: .1em; transition: width .2s; }
+.loot { gap: .32em; padding: .33em .67em .42em; min-width: 10.1em; }
+.loot span { width: .1em; height: 1.1em; background: #445576; margin: 0 .26em; }
+.loot canvas { width: 1.45em; height: 1.45em; }
+.loot b { font-size: 1.14em; line-height: 1; }
+#stage { position: absolute; left: 50%; translate: -50% 0; padding: .5em 1.12em .6em .8em; gap: .53em; letter-spacing: .06em; }
+#stage b { font-size: 1.26em; color: var(--gold); }
+#stage span { font-size: 1.08em; }
+nav { gap: .6em; }
+nav button { width: 2.85em; height: 2.85em; display: grid; place-items: center; position: relative; }
+nav button:nth-child(-n+2) canvas { width: 1.9em; height: 1.9em; }
+#notice { position: absolute; background: #ff4759; border: .12em solid #151b35; border-radius: 50%; width: .84em; height: .84em; right: -.2em; top: -.2em; }
+#guide { position: absolute; bottom: max(1.45em, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; padding: .65em .35em .75em; white-space: nowrap; background: #101c34ed; }
+#guide > * { padding: 0 1.02em; gap: .44em; height: 1.6em; position: relative; }
+#guide > * + * { border-left: .1em solid #43506a; }
+kbd { color: #162441; background: #f5f6ff; padding: .09em .4em; border-radius: .25em; box-shadow: 0 .2em #a3b2cc; min-width: 1.6em; text-align: center; font-size: .95em; line-height: 1.35; margin-bottom: .12em; text-shadow: none; }
+kbd + kbd { margin-left: -.13em; }
+#guide i:not(:empty) { position: absolute; inset: -.33em .23em; background: #0c1934d9; display: grid; place-items: center; border-radius: .4em; color: var(--gold); font-style: normal; }
+#touch { display: none; }
+#message, #boss { position: absolute; left: 50%; translate: -50% 0; pointer-events: none; text-align: center; }
+#message { top: 5.5em; opacity: 0; transition: opacity .2s; color: #ffec8a; background: #111e39e8; border-radius: .5em; padding: .5em 1em; z-index: 1; white-space: nowrap; }
+#game:has(#boss:not([hidden])) #message { margin-top: 3.7em; }
+#boss { top: 5em; width: 15em; padding: .5em 1em .7em; }
+#boss .bar { margin-top: .32em; }
+#boss i { background: #fa475f; box-shadow: inset 0 .14em #ff9f7d; }
+#overlay { position: absolute; inset: 0; background: #0a183b99; display: grid; place-items: center; padding: 1em; touch-action: pan-y; z-index: 2; }
+#modal button { touch-action: pan-y; }
+#modal { width: min(31em, 96vw); padding: 1.4em; position: relative; text-align: center; max-height: 94dvh; overflow: auto; }
+h2 { margin: 0 0 .8em; color: var(--gold); font-size: 1.42em; }
+#modal p { color: #cbdef9; font-weight: 500; line-height: 1.7; margin: .6em 0; }
+#modal button { border-radius: .36em; padding: .55em .75em; background: #344a72; box-shadow: inset 0 -.17em #0003, inset 0 .1em #ffffff24; }
+#modal .close { position: absolute; top: .88em; right: .9em; padding: .14em .55em; }
+#modal .primary { color: #502e22; background: #ffce46; }
+.row { gap: .58em; margin-top: .68em; justify-content: center; }
+.row > * { flex: 1; }
+#modal .talent { text-align: left; background: #0d1b35; padding: .65em; border-radius: .4em; }
+.talent canvas, .talent button { flex: none; }
+.talent span { color: var(--gold); margin-left: .5em; }
+#modal small { display: block; color: #a4c7ef; margin-top: .3em; font-weight: 600; }
+#modal .primary small { color: #834729; }
+@media (max-aspect-ratio: 1/1) {
+  :root { --unit: clamp(11px, 3vw, 18px); }
+  header { inset: max(1em, env(safe-area-inset-top)) .7em auto; }
+  #stage { top: 8.4em; }
+  #message, #boss { top: 12.5em; }
+  #guide { font-size: 2.25vw; }
+}
+@media (pointer: coarse), (max-width: 680px) {
+  #touch { display: flex; gap: .6em; position: absolute; bottom: max(1.35em, env(safe-area-inset-bottom)); left: 1.35em; right: 1.35em; pointer-events: none; }
+  #touch button { pointer-events: auto; min-width: 3em; padding: .9em; font-size: 1.2em; opacity: .87; }
+  #touch button:last-child { margin-left: auto; }
+  #guide { font-size: var(--unit); }
+  #guide .walk, #guide .jump, #guide kbd { display: none; }
+  #guide button { height: 2.3em; }
+  #guide button:first-of-type { border: 0; }
+}
+@media (max-width: 570px) {
+  #guide { bottom: 6.6em; }
+  #guide button { padding: 0 .75em; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  #touch { bottom: max(.7em, env(safe-area-inset-bottom)); }
+  #guide { bottom: max(.8em, env(safe-area-inset-bottom)); }
+}

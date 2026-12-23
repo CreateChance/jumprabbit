@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#152440">
+  <title>星跃兔 · 浮岛远征</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game">
+    <canvas id="scene" aria-label="星跃兔：向右冒险，收集晶石，穿过星门。"></canvas>
+    <header>
+      <div class="stats">
+        <div class="panel vitals">
+          <div id="hearts"></div>
+          <div class="experience"><strong id="level"></strong><div class="bar"><i id="xp"></i></div></div>
+        </div>
+        <div class="panel loot"><canvas data-icon="coin"></canvas><b id="coins"></b><span></span><canvas data-icon="gem"></canvas><b id="gems"></b></div>
+      </div>
+      <button id="stage" class="panel" data-action="map" title="世界地图 (M)"><canvas data-icon="flag"></canvas><b id="number"></b><span id="name"></span></button>
+      <nav>
+        <button class="panel" data-action="map" aria-label="世界地图" title="世界地图 (M)"><canvas data-icon="map"></canvas></button>
+        <button class="panel" data-action="growth" aria-label="天赋升级" title="天赋升级 (U)"><canvas data-icon="growth"></canvas><i id="notice" hidden></i></button>
+        <button class="panel" data-action="sound" aria-label="全部声音开关" title="全部声音开关（可在暂停菜单单独关闭音乐）"><canvas id="speaker" data-icon="sound"></canvas></button>
+        <button class="panel" data-action="pause" aria-label="暂停" title="暂停 (Esc)"><canvas data-icon="pause"></canvas></button>
+      </nav>
+    </header>
+    <div id="message" role="status"></div>
+    <div id="boss" class="panel" hidden><strong></strong><div class="bar"><i></i></div></div>
+    <aside id="guide" class="panel">
+      <div class="walk"><kbd>A</kbd><kbd>D</kbd>移动</div>
+      <div class="jump"><kbd>Space</kbd>二段跳</div>
+      <button data-key="fire"><kbd>J</kbd><canvas data-icon="fire"></canvas><span>火球</span><i></i></button>
+      <button data-key="dash"><kbd>K</kbd><canvas data-icon="dash"></canvas><span>冲刺</span><i></i></button>
+      <button data-key="star"><kbd>L</kbd><canvas data-icon="star"></canvas><span>星落</span><i></i></button>
+    </aside>
+    <div id="touch">
+      <button class="panel" data-key="left" aria-label="向左">◀</button>
+      <button class="panel" data-key="right" aria-label="向右">▶</button>
+      <button class="panel" data-key="jump">▲ 跳跃</button>
+    </div>
+    <div id="overlay" hidden><section class="panel" id="modal" role="dialog" aria-modal="true"></section></div>
+  </main>
+  <script src="art.js"></script>
+  <script src="world.js"></script>
+  <script src="music.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
