@@ -20,20 +20,20 @@
       </div>
       <button id="stage" class="panel" data-action="map" title="世界地图 (M)"><canvas data-icon="flag"></canvas><b id="number"></b><span id="name"></span></button>
       <nav>
-        <button class="panel" data-action="map" aria-label="世界地图" title="世界地图 (M)"><canvas data-icon="map"></canvas></button>
-        <button class="panel" data-action="growth" aria-label="天赋升级" title="天赋升级 (U)"><canvas data-icon="growth"></canvas><i id="notice" hidden></i></button>
-        <button class="panel" data-action="sound" aria-label="全部声音开关" title="全部声音开关（可在暂停菜单单独关闭音乐）"><canvas id="speaker" data-icon="sound"></canvas></button>
-        <button class="panel" data-action="pause" aria-label="暂停" title="暂停 (Esc)"><canvas data-icon="pause"></canvas></button>
+        <button class="panel" data-action="map" aria-label="世界地图" title="世界地图 (M)"><canvas data-icon="map"></canvas><kbd class="pad-only" data-pad="map"></kbd></button>
+        <button class="panel" data-action="growth" aria-label="天赋升级" title="天赋升级 (U)"><canvas data-icon="growth"></canvas><i id="notice" hidden></i><kbd class="pad-only" data-pad="growth"></kbd></button>
+        <button class="panel" data-action="sound" aria-label="全部声音开关" title="全部声音开关（可在暂停菜单单独关闭音乐）"><canvas id="speaker" data-icon="sound"></canvas><kbd class="pad-only" data-pad="sound"></kbd></button>
+        <button class="panel" data-action="pause" aria-label="暂停" title="暂停 (Esc)"><canvas data-icon="pause"></canvas><kbd class="pad-only" data-pad="pause"></kbd></button>
       </nav>
     </header>
     <div id="message" role="status"></div>
     <div id="boss" class="panel" hidden><strong></strong><div class="bar"><i></i></div></div>
     <aside id="guide" class="panel">
-      <div class="walk"><kbd>A</kbd><kbd>D</kbd>移动</div>
-      <div class="jump"><kbd>Space</kbd>二段跳</div>
-      <button data-key="fire"><kbd>J</kbd><canvas data-icon="fire"></canvas><span>火球</span><i></i></button>
-      <button data-key="dash"><kbd>K</kbd><canvas data-icon="dash"></canvas><span>冲刺</span><i></i></button>
-      <button data-key="star"><kbd>L</kbd><canvas data-icon="star"></canvas><span>星落</span><i></i></button>
+      <div class="walk"><kbd data-pad="left">A</kbd><kbd data-pad="right">D</kbd>移动</div>
+      <div class="jump"><kbd data-pad="jump">Space</kbd>二段跳</div>
+      <button data-key="fire"><kbd data-pad="fire">J</kbd><canvas data-icon="fire"></canvas><span>火球</span><i></i></button>
+      <button data-key="dash"><kbd data-pad="dash">K</kbd><canvas data-icon="dash"></canvas><span>冲刺</span><i></i></button>
+      <button data-key="star"><kbd data-pad="star">L</kbd><canvas data-icon="star"></canvas><span>星落</span><i></i></button>
     </aside>
     <div id="touch">
       <button class="panel" data-key="left" aria-label="向左">◀</button>
@@ -45,6 +45,7 @@
   <script src="art.js"></script>
   <script src="world.js"></script>
   <script src="music.js"></script>
+  <script src="gamepad.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -93,3 +93,15 @@ h2 { margin: 0 0 .8em; color: var(--gold); font-size: 1.42em; }
   #touch { bottom: max(.7em, env(safe-area-inset-bottom)); }
   #guide { bottom: max(.8em, env(safe-area-inset-bottom)); }
 }
+#game:not(.using-pad) .pad-only, .using-pad .keyboard-only, .using-pad #touch { display: none; }
+.using-pad nav kbd { position: absolute; top: 100%; margin-top: .38em; font-size: .66em; }
+.using-pad #guide { bottom: max(1.45em, env(safe-area-inset-bottom)); font-size: min(var(--unit), 2.25vw); }
+.using-pad #guide > * { display: flex; height: 1.6em; padding: 0 1.02em; }
+.using-pad #guide button:first-of-type { border-left: .1em solid #43506a; }
+.using-pad #guide kbd { display: block; }
+.using-pad kbd[data-pad="jump"] { background: #81f4aa; box-shadow: 0 .2em #35ac76; }
+.using-pad kbd[data-pad="fire"] { background: #83daff; box-shadow: 0 .2em #488dc5; }
+.using-pad kbd[data-pad="dash"] { background: #ff9694; box-shadow: 0 .2em #ce535e; }
+.using-pad kbd[data-pad="star"] { background: var(--gold); box-shadow: 0 .2em #d69336; }
+.using-pad #modal .pad-selected { outline: .18em solid #80efff; outline-offset: .13em; scroll-margin: 1em; }
+.menu-hints { margin-top: 1.25em; font-size: .9em; color: #cbdef9; }

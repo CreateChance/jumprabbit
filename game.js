@@ -13,7 +13,12 @@ const maxHealth = () => 4 + data.skills[0];
 const required = () => 75 + (data.level - 1) * 37;
 const trainingCost = index => 75 + data.skills[index] * 40;
 const stageNumber = index => `${floor(index / 3) + 1}-${index % 3 + 1}`;
-const held = new Set();
+const held = new Map();
+const gamepad = createGamepad();
+function isHeld(action) {
+  for (const value of held.values()) if (value === action) return true;
+  return false;
+}
 const bindings = {KeyA:'left', ArrowLeft:'left', KeyD:'right', ArrowRight:'right', Space:'jump', KeyW:'jump', ArrowUp:'jump', KeyJ:'fire', KeyK:'dash', KeyL:'star'};
 function tone(freq, end, length = .12, type = 'square', volume = .035, delay = 0) {
   if (!data.sound || !audio) return;
@@ -129,6 +134,7 @@ function hurt(enemy, damage) {
     burst(enemy.left, enemy.top - 9, '#ff7754', 15, 100);
     if (enemy.type === 'king') {
       shake = .35;
+      gamepad.rumble(350, .9, .6);
       warnings = [];
       shots = shots.filter(shot => !shot.bad);
       message('首领已击败！前往右侧星门');
@@ -141,6 +147,7 @@ function damage(fall = false) {
   if (!fall && (hero.inv > 0 || hero.rush > 0)) return;
   hero.hp--;
   shake = .19;
+  gamepad.rumble(180, .7, .35);
   tone(260, 57, .29, 'sawtooth');
   if (hero.hp <= 0) {
     updateHud();
@@ -168,6 +175,7 @@ function cast(action) {
     shots.push({left:left + dir * 9, top:top - 11, vx:dir * 264, vy:0, time:1.05});
     tone(590, 120, .19, 'triangle', .12);
   } else if (action === 'dash') {
+    gamepad.rumble(80, .1, .45);
     hero.dash = 1.6 - data.skills[2] * .25;
     hero.rush = .17;
     hero.vy = 0;
@@ -191,18 +199,18 @@ function cast(action) {
     tone(1000, 360, .51, 'square', .033);
   }
 }
-function press(action) {
+function press(action, source) {
   if (screen) return;
   active = true;
-  held.add(action);
+  held.set(source, action);
   if (action === 'jump') hero.queue = .14;
   if (action === 'left' || action === 'right') hero.dir = action === 'left' ? -1 : 1;
   if (['fire','star','dash'].includes(action)) cast(action);
 }
 function moveHero(dt) {
   for (const key of ['inv','rush','fire','dash','star','cast','grace','queue','boost']) hero[key] = Math.max(0, hero[key] - dt);
-  if (held.has('fire')) cast('fire');
-  const direction = Number(held.has('right')) - Number(held.has('left'));
+  if (isHeld('fire')) cast('fire');
+  const direction = Number(isHeld('right')) - Number(isHeld('left'));
   const gripping = hero.floor && theme !== 2;
   const acceleration = dt * (gripping ? 1340 : theme === 2 && hero.floor ? 465 : 870);
   if (hero.rush > 0) {
@@ -221,7 +229,7 @@ function moveHero(dt) {
       burst(hero.left, hero.top, air ? '#65f8ff' : '#ffffd7', air ? 10 : 5, 42);
       tone(air ? 540 : 310, air ? 990 : 725, .16);
     }
-    hero.vy = Math.min(375, hero.vy + dt * (hero.vy < 0 && !hero.boost && !held.has('jump') ? 1200 : 720));
+    hero.vy = Math.min(375, hero.vy + dt * (hero.vy < 0 && !hero.boost && !isHeld('jump') ? 1200 : 720));
   }
   if (hero.floor) {
     hero.left += hero.floor.travel || 0;
@@ -378,7 +386,7 @@ function updateCombat(dt) {
     if (hero.rush) {
       if (!enemy.flash) hurt(enemy, 3);
     } else if (hero.vy > 20 && hero.top <= enemy.top - height + 10) {
-      hero.vy = held.has('jump') ? -295 : -202;
+      hero.vy = isHeld('jump') ? -295 : -202;
       hero.jumps = 1;
       hero.floor = null;
       hurt(enemy, 3);
@@ -594,7 +602,7 @@ function closeScreen() {
   byId('overlay').hidden = true;
   held.clear();
 }
-function showScreen(type) {
+function showScreen(type, preferred) {
   screen = type;
   music?.pause();
   held.clear();
@@ -606,7 +614,8 @@ function showScreen(type) {
   if (type === 'pause') {
     modal.innerHTML = `${close}<h2>暂停冒险</h2>
       <p>向右抵达星门，收集每关的 3 枚星晶。<br>踩踏或施放技能消灭敌人，旗帜可存下复活点。</p>
-      <p>A / D 或 ← → 移动，空格连按两次二段跳<br>J 连发火球 · K 无敌冲刺 · L 范围星落<br>U 升级天赋 · M 世界地图 · Esc 暂停</p>
+      <p class="keyboard-only">A / D 或 ← → 移动，空格连按两次二段跳<br>J 连发火球 · K 无敌冲刺 · L 范围星落<br>U 升级天赋 · M 世界地图 · Esc 暂停<br>连接手柄后，按任意键启用手柄操作</p>
+      <p class="pad-only">左摇杆或十字键移动 · <kbd data-pad="jump"></kbd> 连按两次二段跳<br><kbd data-pad="fire"></kbd> 连发火球 · <kbd data-pad="dash"></kbd> 无敌冲刺 · <kbd data-pad="star"></kbd> 范围星落<br><kbd data-pad="map"></kbd> 地图 · <kbd data-pad="growth"></kbd> 天赋 · <kbd data-pad="sound"></kbd> 声音 · <kbd data-pad="pause"></kbd> 暂停</p>
       <div class="row">${button('继续冒险','resume',true)}${button('天赋升级','growth')}</div>${actions}
       <div class="row">${button(`背景音乐：${data.music ? '开' : '关'}`,'music')}</div>`;
   } else if (type === 'growth') {
@@ -634,7 +643,9 @@ function showScreen(type) {
     modal.innerHTML = `<h2>${final ? '浮岛远征完成！' : '关卡完成！'}</h2><p>${stageNumber(data.stage)} ${stages[data.stage][0]}　星晶 ${gemCount}/3</p>
       <p>通关奖励　+30 经验　+10 金币</p><div class="row">${final ? button('回到世界地图','map',true) : button('下一关','next',true)}${button('再次挑战','restart')}</div>`;
   }
+  modal.insertAdjacentHTML('beforeend', `<div class="pad-only menu-hints">方向键选择　<kbd data-pad="jump"></kbd> 确认${['won','lost'].includes(type) ? '' : '　<kbd data-pad="dash"></kbd> 返回'}</div>`);
   modal.scrollTop = 0;
+  gamepad.prepareMenu(preferred);
 }
 let returnScreen = '';
 function menu(action) {
@@ -642,7 +653,7 @@ function menu(action) {
   if (key === 'music') {
     data.music = !data.music;
     save();
-    showScreen('pause');
+    showScreen('pause', action);
   } else if (key === 'sound') {
     data.sound = !data.sound;
     unlockAudio();
@@ -666,7 +677,7 @@ function menu(action) {
     jingle();
     updateHud();
     save();
-    showScreen('growth');
+    showScreen('growth', action);
   } else if (key === 'stage') {
     if (Number(value) <= data.unlocked) startStage(Number(value));
   } else if (key === 'restart') startStage(data.stage);
@@ -688,9 +699,9 @@ document.addEventListener('keydown', event => {
   if (['Escape','KeyP'].includes(event.code)) menu(screen ? 'resume' : 'pause');
   else if (event.code === 'KeyU' && (!screen || screen === 'growth')) menu(screen ? 'resume' : 'growth');
   else if (event.code === 'KeyM' && (!screen || screen === 'map')) menu(screen ? 'resume' : 'map');
-  else if (action) press(action);
+  else if (action) press(action, event.code);
 });
-document.addEventListener('keyup', event => held.delete(bindings[event.code]));
+document.addEventListener('keyup', event => held.delete(event.code));
 byId('scene').addEventListener('click', unlockAudio);
 document.addEventListener('click', event => {
   const button = event.target.closest('button[data-action]');
@@ -705,9 +716,9 @@ document.querySelectorAll('[data-key]').forEach(button => {
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
     unlockAudio();
-    press(button.dataset.key);
+    press(button.dataset.key, event.pointerId);
   });
-  button.addEventListener('lostpointercapture', () => held.delete(button.dataset.key));
+  button.addEventListener('lostpointercapture', event => held.delete(event.pointerId));
 });
 window.addEventListener('blur', () => {
   music?.pause();
@@ -729,6 +740,7 @@ startStage(data.stage);
 let lastFrame = performance.now();
 let elapsed = 0;
 function frame(now) {
+  gamepad.poll(now);
   elapsed += Math.min(.08, (now - lastFrame) / 1000);
   lastFrame = now;
   while (elapsed >= 1 / 120) {
